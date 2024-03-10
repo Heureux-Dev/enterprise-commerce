@@ -5,13 +5,14 @@ import { unstable_cache } from "next/cache"
 import { createSearchParamsCache, parseAsArrayOf, parseAsInteger, parseAsString } from "nuqs/server"
 import { Suspense } from "react"
 
-import { composeFilters } from "views/Search/composeFilters"
-import { FacetsDesktop } from "views/Search/FacetsDesktop"
-import { FacetsMobile } from "views/Search/FacetsMobile"
-import { HitsSection } from "views/Search/HitsSection"
-import { PageSkeleton } from "views/Search/PageSkeleton"
-import { PaginationSection } from "views/Search/PaginationSection"
-import { Sorter } from "views/Search/Sorter"
+import { FilterBuilder } from "utils/filterBuilder"
+import { composeFilters } from "views/Listing/composeFilters"
+import { FacetsDesktop } from "views/Listing/FacetsDesktop"
+import { FacetsMobile } from "views/Listing/FacetsMobile"
+import { HitsSection } from "views/Listing/HitsSection"
+import { PageSkeleton } from "views/Listing/PageSkeleton"
+import { PaginationSection } from "views/Listing/PaginationSection"
+import { Sorter } from "views/Listing/Sorter"
 import { MEILISEARCH_INDEX } from "constants/index"
 
 export const metadata: Metadata = {
@@ -51,7 +52,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 async function SearchView({ searchParams }: SearchPageProps) {
   const { q, sortBy, page, ...rest } = searchParamsCache.parse(searchParams)
 
-  const { totalHits, facetDistribution, hits, totalPages } = await searchProducts(q, sortBy, page, composeFilters(rest).build())
+  const { totalHits, facetDistribution, hits, totalPages } = await searchProducts(q, sortBy, page, composeFilters(new FilterBuilder(), rest).build())
 
   return (
     <div className="max-w-container-md mx-auto flex min-h-screen w-full flex-col gap-12 px-4 py-12 md:flex-row md:gap-24 md:py-24 xl:px-0 ">
